@@ -678,7 +678,7 @@
     </div>
   </header>
 
-  <div id="fileProtocolBanner" class="alert-banner"></div>
+  <div id="appBanner" class="alert-banner"></div>
 
   <!-- VISTA PRINCIPAL EN VIVO (solo gráfica, lo que toca, FC, cuenta atrás y lo que llevamos) -->
   <main class="live-stage">
@@ -1195,7 +1195,7 @@
       const canvas = el('profileCanvas');
       const ctx = canvas.getContext('2d');
       const tooltip = el('chartTooltip');
-      const banner = el('fileProtocolBanner');
+      const banner = el('appBanner');
 
       function showBanner(msg, isError = false) {
         banner.textContent = msg;
