@@ -672,7 +672,7 @@
     </div>
     <div class="topbar-actions">
       <span id="audioStatus" class="status-chip">Sin audio</span>
-      <button class="btn ghost" id="btnToggleSources">⚙ Sesiones / Audio</button>
+      <button class="btn ghost" id="btnToggleSources">⚙ Sesiones</button>
       <button class="btn ghost" id="btnEditMode">✎ Editar gráfica</button>
       <button class="btn ghost" id="btnToggleEditor">☰ Tramos</button>
     </div>
@@ -1205,7 +1205,7 @@
       function hideBanner() { banner.className = 'alert-banner'; }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=31', { updateViaCache: 'none' }).catch(() => {});
       }
 
       // ---------- Toggles de paneles ----------
@@ -2182,7 +2182,7 @@
           if (q && !haystack.includes(q)) return;
           const opt = document.createElement('option');
           opt.value = i;
-          opt.textContent = `${title} (${s.duration || '--'})`;
+          opt.textContent = s.duration ? `${title} (${s.duration})` : title;
           sel.appendChild(opt);
           count++;
         });
@@ -2193,26 +2193,35 @@
 
       function mergeCatalogItems(baseList, extraList) {
         const map = new Map();
-        baseList.forEach(item => {
-          const key = (item.csv || '').toLowerCase();
-          if (key) map.set(key, { ...item });
-        });
+        const normKey = (item) => {
+          const raw = (item.title || item.titulo || item.csv || '')
+            .replace(/\.csv$/i, '')
+            .replace(/^.*\//, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+          return raw;
+        };
         extraList.forEach(item => {
-          const key = (item.csv || '').toLowerCase();
+          const key = normKey(item);
+          if (!key) return;
+          map.set(key, { ...item });
+        });
+        baseList.forEach(item => {
+          const key = normKey(item);
           if (!key) return;
           if (!map.has(key)) {
-            map.set(key, item);
+            map.set(key, { ...item });
           } else {
             const cur = map.get(key);
-            if (!cur.audio && item.audio) cur.audio = item.audio;
-            if (!cur.duration && item.duration) cur.duration = item.duration;
+            if (item.duration && !cur.duration) cur.duration = item.duration;
+            if (item.title && !cur.title) cur.title = item.title;
           }
         });
         return Array.from(map.values());
       }
 
       async function discoverGitHubSessions() {
-        // Detecta owner/repo automáticamente desde GitHub Pages o usa el repo conocido
         let owner = 'Eddgutierrez93', repo = 'edgar-cycling';
         const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
         if (m) {
@@ -2220,6 +2229,75 @@
           const seg = location.pathname.split('/').filter(Boolean)[0];
           if (seg) repo = seg;
         }
+
+        // Intento 1: árbol completo en una sola petición (lee todas las subcarpetas de sesiones/)
+        try {
+          const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`, { cache: 'no-store' });
+          if (treeRes.ok) {
+            const treeData = await treeRes.json();
+            const items = Array.isArray(treeData.tree) ? treeData.tree : [];
+            const sesFiles = items
+              .filter(it => it.type === 'blob' && /^sesiones\//i.test(it.path))
+              .map(it => it.path.replace(/^sesiones\//i, ''));
+
+            if (sesFiles.length) {
+              const byFolder = new Map();
+              const rootCsvs = [];
+              const rootMp3s = [];
+
+              sesFiles.forEach(relPath => {
+                const parts = relPath.split('/');
+                if (parts.length === 1) {
+                  if (/\.csv$/i.test(parts[0])) rootCsvs.push(parts[0]);
+                  else if (/\.mp3$/i.test(parts[0])) rootMp3s.push(parts[0]);
+                } else {
+                  const folder = parts.slice(0, -1).join('/');
+                  const file = parts[parts.length - 1];
+                  if (!byFolder.has(folder)) byFolder.set(folder, { csvs: [], mp3s: [] });
+                  const bucket = byFolder.get(folder);
+                  if (/\.csv$/i.test(file)) bucket.csvs.push(file);
+                  else if (/\.mp3$/i.test(file)) bucket.mp3s.push(file);
+                }
+              });
+
+              const found = [];
+              rootCsvs.forEach(c => {
+                const base = c.replace(/\.csv$/i, '');
+                const baseNorm = base.toLowerCase().replace(/\s*-\s*(fc|potencia)$/i, '').trim();
+                const audioMatch =
+                  rootMp3s.find(a => a.toLowerCase().includes(baseNorm) && /reducido/i.test(a)) ||
+                  rootMp3s.find(a => a.toLowerCase() === `${base.toLowerCase()}.mp3`) ||
+                  rootMp3s.find(a => a.toLowerCase().includes(baseNorm)) ||
+                  null;
+                found.push({
+                  id: base.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                  title: base,
+                  duration: '',
+                  csv: c,
+                  audio: audioMatch
+                });
+              });
+
+              byFolder.forEach((bucket, folder) => {
+                const mp3Red = bucket.mp3s.find(a => /reducido/i.test(a));
+                const audioFile = mp3Red || bucket.mp3s[0] || null;
+                bucket.csvs.forEach(csvFile => {
+                  found.push({
+                    id: `${folder}/${csvFile}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                    title: csvFile.replace(/\.csv$/i, ''),
+                    duration: '',
+                    csv: `${folder}/${csvFile}`,
+                    audio: audioFile ? `${folder}/${audioFile}` : null
+                  });
+                });
+              });
+
+              if (found.length) return found;
+            }
+          }
+        } catch (_) {}
+
+        // Intento 2: fallback a contents/sesiones
         const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/sesiones`;
         const res = await fetch(apiBase, { cache: 'no-store' });
         if (!res.ok) return [];
@@ -2230,7 +2308,6 @@
         const rootCsvs = entries.filter(e => e.type === 'file' && /\.csv$/i.test(e.name));
         const rootMp3s = entries.filter(e => e.type === 'file' && /\.mp3$/i.test(e.name));
 
-        // 1. Archivos .csv en la raíz de sesiones/
         rootCsvs.forEach(c => {
           const base = c.name.replace(/\.csv$/i, '');
           const baseNorm = base.toLowerCase().replace(/\s*-\s*(fc|potencia)$/i, '').trim();
@@ -2247,7 +2324,6 @@
           });
         });
 
-        // 2. Subcarpetas dentro de sesiones/
         const dirs = entries.filter(e => e.type === 'dir');
         await Promise.all(dirs.map(async d => {
           try {
@@ -2274,11 +2350,12 @@
         return found;
       }
 
+      const CATALOG_CACHE_KEY = 'edgar_cycling_catalog_v31';
       async function fetchRepoCatalog() {
         const sel = el('repoSessionSelect');
         let jsonList = [];
         try {
-          const res = await fetch('./sesiones/sesiones.json', { cache: 'no-store' });
+          const res = await fetch(`./sesiones/sesiones.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             const list = await res.json();
             if (Array.isArray(list)) jsonList = list;
@@ -2290,8 +2367,31 @@
           ghList = await discoverGitHubSessions();
         } catch (_) {}
 
-        const merged = mergeCatalogItems(jsonList, ghList);
+        let merged = mergeCatalogItems(ghList, jsonList);
+        if (!merged.length) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || '[]');
+            if (Array.isArray(cached) && cached.length) merged = cached;
+          } catch (_) {}
+        }
+        const getSessionNum = (s) => {
+          const t = s.title || s.titulo || s.csv || '';
+          const m = t.match(/\b(\d+)\b/);
+          return m ? parseInt(m[1], 10) : Infinity;
+        };
+        const isModMaster = (s) => /modmaster/i.test(s.title || s.titulo || s.csv || '');
+        merged.sort((a, b) => {
+          const aMod = isModMaster(a), bMod = isModMaster(b);
+          if (aMod && !bMod) return -1;
+          if (!aMod && bMod) return 1;
+          const na = getSessionNum(a), nb = getSessionNum(b);
+          if (na !== nb) return na - nb;
+          return (a.title || a.csv || '').localeCompare(b.title || b.csv || '', 'es', { numeric: true, sensitivity: 'base' });
+        });
         state.repoCatalog = merged;
+        if (merged.length > 0) {
+          try { localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(merged)); } catch (_) {}
+        }
         if (merged.length > 0) {
           const q = el('repoSearchInput') ? el('repoSearchInput').value : '';
           renderRepoOptions(q);
@@ -2302,11 +2402,21 @@
 
       async function loadFromCatalogItem(item, baseUrl) {
         const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-        const res = await fetch(base + encodeURI(item.csv));
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        loadSessionData(parseBestcyclingCsv(await res.text()));
-        if (item.audio) setAudioSrc(base + encodeURI(item.audio), item.audio);
-        else setAudioSrc(null);
+        const csvPath = (item.csv || '').replace(/^\.?\/sesiones\//i, '');
+        const res = await fetch(base + encodeURI(csvPath), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`CSV HTTP ${res.status} (${csvPath})`);
+        const csvText = await res.text();
+        const parsed = parseBestcyclingCsv(csvText);
+        if (!parsed.segments.length) {
+          showBanner(`CSV cargado sin tramos válidos: ${csvPath}`, true);
+        }
+        loadSessionData(parsed);
+        if (item.audio) {
+          const audioPath = String(item.audio).replace(/^\.?\/sesiones\//i, '');
+          setAudioSrc(base + encodeURI(audioPath), audioPath);
+        } else {
+          setAudioSrc(null);
+        }
       }
 
       el('btnRefreshRepo').addEventListener('click', fetchRepoCatalog);
@@ -2381,7 +2491,13 @@
       renderAll();
       if (location.protocol !== 'file:') {
         fetchRepoCatalog().then(() => {
-          if (state.repoCatalog.length) loadFromCatalogItem(state.repoCatalog[0], './sesiones').catch(() => {});
+          if (!state.repoCatalog.length) return;
+          const modSub = state.repoCatalog.find(s => /modmaster/i.test(s.title || s.csv || '') && (s.csv || '').includes('/'));
+          const modAny = state.repoCatalog.find(s => /modmaster/i.test(s.title || s.csv || ''));
+          const defItem = modSub || modAny || state.repoCatalog[0];
+          const defIdx = state.repoCatalog.indexOf(defItem);
+          if (defIdx >= 0 && el('repoSessionSelect')) el('repoSessionSelect').value = String(defIdx);
+          loadFromCatalogItem(defItem, './sesiones').catch(() => {});
         });
       }
     })();

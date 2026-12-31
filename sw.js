@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edgar-cycling-v25';
+const CACHE_NAME = 'edgar-cycling-v31';
 const APP_SHELL = [
   './',
   './index.html',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
 
   // Estrategia Network-First con fallback a caché para el app shell y JSON/CSV
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200 && url.origin === self.location.origin) {
           const clone = res.clone();
