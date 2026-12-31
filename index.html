@@ -1205,7 +1205,7 @@
       function hideBanner() { banner.className = 'alert-banner'; }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js?v=31', { updateViaCache: 'none' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=32', { updateViaCache: 'none' }).catch(() => {});
       }
 
       // ---------- Toggles de paneles ----------
@@ -2358,7 +2358,7 @@
           const res = await fetch(`./sesiones/sesiones.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             const list = await res.json();
-            if (Array.isArray(list)) jsonList = list;
+            if (Array.isArray(list)) jsonList = list.map(s => ({ ...s, title: s.title || s.titulo || s.nombre || '' }));
           }
         } catch (_) {}
 
@@ -2402,7 +2402,7 @@
 
       async function loadFromCatalogItem(item, baseUrl) {
         const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-        const csvPath = (item.csv || '').replace(/^\.?\/sesiones\//i, '');
+        const csvPath = (item.csv || '').replace(/^(\.?\/)?sesiones\//i, '');
         const res = await fetch(base + encodeURI(csvPath), { cache: 'no-store' });
         if (!res.ok) throw new Error(`CSV HTTP ${res.status} (${csvPath})`);
         const csvText = await res.text();
@@ -2412,7 +2412,7 @@
         }
         loadSessionData(parsed);
         if (item.audio) {
-          const audioPath = String(item.audio).replace(/^\.?\/sesiones\//i, '');
+          const audioPath = String(item.audio).replace(/^(\.?\/)?sesiones\//i, '');
           setAudioSrc(base + encodeURI(audioPath), audioPath);
         } else {
           setAudioSrc(null);

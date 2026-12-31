@@ -1,86 +1,79 @@
 [
   {
     "id": "intervalico-medio-6-fc",
-    "nombre": "Intervalico medio - 6 - FC",
-    "carpeta": "sesiones/Intervalico medio - 6 - FC",
-    "csv": "sesiones/Intervalico medio - 6 - FC/Intervalico medio - 6 - FC.csv",
-    "audio": "sesiones/Intervalico medio - 6 - FC/Intervalico medio - 6 - FC reducido.mp3"
+    "title": "Intervalico medio - 6 - FC",
+    "duration": "00:45:23",
+    "csv": "Intervalico medio - 6 - FC/Intervalico medio - 6 - FC.csv",
+    "audio": "Intervalico medio - 6 - FC/Intervalico medio - 6 - FC reducido.mp3"
   },
   {
     "id": "intervalos-largos-3-fc",
-    "nombre": "Intervalos Largos - 3 - FC",
-    "carpeta": "sesiones/Intervalos Largos - 3 - FC",
-    "csv": "sesiones/Intervalos Largos - 3 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Intervalos Largos - 3 - FC/NOMBRE_EXACTO.mp3"
+    "title": "Intervalos Largos - 3 - FC",
+    "duration": "00:49:25",
+    "csv": "Intervalos Largos - 3 - FC/Intervalos Largos - 3 - FC.csv",
+    "audio": "Intervalos Largos - 3 - FC/Intervalos Largos - 3 - FC reducido.mp3"
   },
   {
     "id": "intervalos-largos-1-fc",
-    "nombre": "Intervalos largos - 1 - FC",
-    "carpeta": "sesiones/Intervalos largos - 1 - FC",
-    "csv": "sesiones/Intervalos largos - 1 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Intervalos largos - 1 - FC/NOMBRE_EXACTO.mp3"
+    "title": "Intervalos largos - 1 - FC",
+    "duration": "00:49:45",
+    "csv": "Intervalos largos - 1 - FC/Intervalos largos - 1 - FC.csv",
+    "audio": "Intervalos largos - 1 - FC/Intervalos largos - 1 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-medio-11-fc",
-    "nombre": "Interválico Medio - 11 - FC",
-    "carpeta": "sesiones/Interválico Medio - 11 - FC",
-    "csv": "sesiones/Interválico Medio - 11 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Interválico Medio - 11 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-medio-11-fc",
+    "title": "Interválico Medio - 11 - FC",
+    "duration": "00:45:07",
+    "csv": "Interválico Medio - 11 - FC/Interválico Medio - 11 - FC.csv",
+    "audio": "Interválico Medio - 11 - FC/Interválico Medio - 11 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-mixto-5-fc",
-    "nombre": "Interválico Mixto - 5 - FC",
-    "carpeta": "sesiones/Interválico Mixto - 5 - FC",
-    "csv": "sesiones/Interválico Mixto - 5 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Interválico Mixto - 5 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-mixto-5-fc",
+    "title": "Interválico Mixto - 5 - FC",
+    "duration": "00:45:57",
+    "csv": "Interválico Mixto - 5 - FC/Interválico Mixto - 5 - FC.csv",
+    "audio": "Interválico Mixto - 5 - FC/Interválico Mixto - 5 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-largo-10-fc",
-    "nombre": "Interválico largo - 10 - FC",
-    "carpeta": "sesiones/Interválico largo - 10 - FC",
-    "csv": "sesiones/Interválico largo - 10 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Interválico largo - 10 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-largo-10-fc",
+    "title": "Interválico largo - 10 - FC",
+    "duration": "00:49:07",
+    "csv": "Interválico largo - 10 - FC/Interválico largo - 10 - FC.csv",
+    "audio": "Interválico largo - 10 - FC/Interválico largo - 10 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-largo-7-fc",
-    "nombre": "Interválico largo - 7 - FC",
-    "carpeta": "sesiones/Interválico largo - 7 - FC",
-    "csv": "sesiones/Interválico largo - 7 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Interválico largo - 7 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-largo-7-fc",
+    "title": "Interválico largo - 7 - FC",
+    "duration": "00:50:09",
+    "csv": "Interválico largo - 7 - FC/Interválico largo - 7 - FC.csv",
+    "audio": "Interválico largo - 7 - FC/Interválico largo - 7 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-largo-9-fc",
-    "nombre": "Interválico largo - 9 - FC",
-    "carpeta": "sesiones/Interválico largo - 9 - FC",
-    "csv": "sesiones/Interválico largo - 9 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Interválico largo - 9 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-largo-9-fc",
+    "title": "Interválico largo - 9 - FC",
+    "duration": "00:45:32",
+    "csv": "Interválico largo - 9 - FC/Interválico largo - 9 - FC.csv",
+    "audio": "Interválico largo - 9 - FC/Interválico largo - 9 - FC reducido.mp3"
   },
   {
-    "id": "intervalico-medio-8-fc",
-    "nombre": "Intervalico medio - 8 - FC",
-    "carpeta": "sesiones/Intervalico medio - 8 - FC",
-    "csv": "sesiones/Intervalico medio - 8 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/Intervalico medio - 8 - FC/NOMBRE_EXACTO.mp3"
+    "id": "interv-lico-medio-8-fc",
+    "title": "Interválico medio - 8 - FC",
+    "duration": "00:52:07",
+    "csv": "Interválico medio - 8 - FC/Interválico medio - 8 - FC.csv",
+    "audio": "Interválico medio - 8 - FC/Interválico medio - 8 - FC reducido.mp3"
   },
   {
     "id": "modmaster-fc",
-    "nombre": "ModMaster - FC",
-    "carpeta": "sesiones/ModMaster - FC",
-    "csv": "sesiones/ModMaster - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/ModMaster - FC/NOMBRE_EXACTO.mp3"
+    "title": "ModMaster - FC",
+    "duration": "00:45:35",
+    "csv": "ModMaster - FC/ModMaster - FC.csv",
+    "audio": "ModMaster - FC/ModMaster - FC reducido.mp3"
   },
   {
-    "id": "intervalo-largo-4-fc",
-    "nombre": "intervalo largo - 4 - FC",
-    "carpeta": "sesiones/intervalo largo - 4 - FC",
-    "csv": "sesiones/intervalo largo - 4 - FC/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/intervalo largo - 4 - FC/NOMBRE_EXACTO.mp3"
-  },
-  {
-    "id": "sesion-domingo",
-    "nombre": "sesion domingo",
-    "carpeta": "sesiones/sesion domingo",
-    "csv": "sesiones/sesion domingo/NOMBRE_EXACTO.csv",
-    "audio": "sesiones/sesion domingo/NOMBRE_EXACTO.mp3"
+    "id": "intervalico-largo-4-fc",
+    "title": "intervalico largo - 4 - FC",
+    "duration": "00:50:04",
+    "csv": "intervalico largo - 4 - FC/intervalico largo - 4 - FC.csv",
+    "audio": "intervalico largo - 4 - FC/intervalico largo - 4 - FC reducido.mp3"
   }
 ]
