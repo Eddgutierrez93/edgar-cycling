@@ -1,42 +1,32 @@
 {
-  "background_color": "#0b0e14",
-  "categories": [
-    "fitness",
-    "sports"
-  ],
-  "description": "Reproductor, visualizador y editor de sesiones de ciclo indoor exportadas de Edgar Cycling.",
+  "name": "Edgar Cycling",
+  "short_name": "Edgar Cycling",
+  "description": "Reproductor y editor de sesiones de ciclo indoor.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a0f",
+  "theme_color": "#ff6a00",
   "icons": [
     {
-      "purpose": "any",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "src": "/edgar-cycling/icon-192.png",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "purpose": "any",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "src": "/edgar-cycling/icon-512.png",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "purpose": "maskable",
+      "src": "./icon-maskable-512.png",
       "sizes": "512x512",
-      "src": "/edgar-cycling/icon-maskable-512.png",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "id": "/edgar-cycling/",
-  "lang": "es",
-  "name": "Edgar Cycling",
-  "orientation": "any",
-  "scope": "/edgar-cycling/",
-  "short_name": "Edgar Cycling",
-  "start_url": "/edgar-cycling/",
-  "theme_color": "#ff6a00",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "prefer_related_applications": false
+  "id": "./index.html"
 }
