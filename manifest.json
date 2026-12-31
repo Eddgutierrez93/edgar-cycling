@@ -10,28 +10,33 @@
     {
       "purpose": "any",
       "sizes": "192x192",
-      "src": "./icon-192.png",
+      "src": "/edgar-cycling/icon-192.png",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "512x512",
-      "src": "./icon-512.png",
+      "src": "/edgar-cycling/icon-512.png",
       "type": "image/png"
     },
     {
       "purpose": "maskable",
       "sizes": "512x512",
-      "src": "./icon-maskable-512.png",
+      "src": "/edgar-cycling/icon-maskable-512.png",
       "type": "image/png"
     }
   ],
-  "id": "./index.html",
+  "id": "/edgar-cycling/",
   "lang": "es",
   "name": "Edgar Cycling",
   "orientation": "any",
-  "scope": "./",
+  "scope": "/edgar-cycling/",
   "short_name": "Edgar Cycling",
-  "start_url": "./index.html",
-  "theme_color": "#ff6a00"
+  "start_url": "/edgar-cycling/",
+  "theme_color": "#ff6a00",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false
 }
