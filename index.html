@@ -1205,7 +1205,7 @@
       function hideBanner() { banner.className = 'alert-banner'; }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=31', { updateViaCache: 'none' }).catch(() => {});
       }
 
       // ---------- Toggles de paneles ----------
@@ -2350,12 +2350,12 @@
         return found;
       }
 
-      const CATALOG_CACHE_KEY = 'edgar_cycling_catalog_v30';
+      const CATALOG_CACHE_KEY = 'edgar_cycling_catalog_v31';
       async function fetchRepoCatalog() {
         const sel = el('repoSessionSelect');
         let jsonList = [];
         try {
-          const res = await fetch('./sesiones/sesiones.json', { cache: 'no-store' });
+          const res = await fetch(`./sesiones/sesiones.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             const list = await res.json();
             if (Array.isArray(list)) jsonList = list;
