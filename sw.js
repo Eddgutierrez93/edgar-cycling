@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edgar-cycling-v31';
+const CACHE_NAME = 'edgar-cycling-v32';
 const APP_SHELL = [
   './',
   './index.html',
