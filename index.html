@@ -772,12 +772,13 @@
   <section class="drawer hidden" id="sourcesDrawer">
     <div class="card">
       <div class="pill-tabs">
-        <button id="tabRepo" class="active" data-source="repo">Sesión incluida</button>
+        <button id="tabRepo" class="active" data-source="repo">Sesiones incluidas</button>
         <button id="tabLocal" data-source="local">Desde tablet / PC</button>
       </div>
 
-      <div class="source-panel" id="sourceRepoPanel">
-        <select id="repoSessionSelect" class="grow"></select>
+      <div class="source-panel" id="sourceRepoPanel" style="flex-wrap:wrap;gap:8px;">
+        <input type="search" id="repoSearchInput" placeholder="Buscar sesión por nombre..." class="grow" style="min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
+        <select id="repoSessionSelect" class="grow" style="min-width:180px;"></select>
         <button class="btn primary" id="btnLoadRepoSession">Cargar sesión</button>
         <button class="btn" id="btnRefreshRepo">Recargar</button>
       </div>
@@ -2170,22 +2171,132 @@
         el('panelEditor').classList.add('hidden');
       });
 
+      function renderRepoOptions(filterText = '') {
+        const sel = el('repoSessionSelect');
+        const q = (filterText || '').trim().toLowerCase();
+        sel.innerHTML = '';
+        let count = 0;
+        state.repoCatalog.forEach((s, i) => {
+          const title = s.title || s.titulo || s.csv || '';
+          const haystack = `${title} ${s.csv || ''} ${s.duration || ''} ${s.description || ''}`.toLowerCase();
+          if (q && !haystack.includes(q)) return;
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = `${title} (${s.duration || '--'})`;
+          sel.appendChild(opt);
+          count++;
+        });
+        if (count === 0) {
+          sel.innerHTML = '<option value="">Sin coincidencias</option>';
+        }
+      }
+
+      function mergeCatalogItems(baseList, extraList) {
+        const map = new Map();
+        baseList.forEach(item => {
+          const key = (item.csv || '').toLowerCase();
+          if (key) map.set(key, { ...item });
+        });
+        extraList.forEach(item => {
+          const key = (item.csv || '').toLowerCase();
+          if (!key) return;
+          if (!map.has(key)) {
+            map.set(key, item);
+          } else {
+            const cur = map.get(key);
+            if (!cur.audio && item.audio) cur.audio = item.audio;
+            if (!cur.duration && item.duration) cur.duration = item.duration;
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      async function discoverGitHubSessions() {
+        // Detecta owner/repo automáticamente desde GitHub Pages o usa el repo conocido
+        let owner = 'Eddgutierrez93', repo = 'edgar-cycling';
+        const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+        if (m) {
+          owner = m[1];
+          const seg = location.pathname.split('/').filter(Boolean)[0];
+          if (seg) repo = seg;
+        }
+        const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/sesiones`;
+        const res = await fetch(apiBase, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const entries = await res.json();
+        if (!Array.isArray(entries)) return [];
+
+        const found = [];
+        const rootCsvs = entries.filter(e => e.type === 'file' && /\.csv$/i.test(e.name));
+        const rootMp3s = entries.filter(e => e.type === 'file' && /\.mp3$/i.test(e.name));
+
+        // 1. Archivos .csv en la raíz de sesiones/
+        rootCsvs.forEach(c => {
+          const base = c.name.replace(/\.csv$/i, '');
+          const baseNorm = base.toLowerCase().replace(/\s*-\s*(fc|potencia)$/i, '').trim();
+          const matchRed = rootMp3s.find(a => a.name.toLowerCase().includes(baseNorm) && /reducido/i.test(a.name));
+          const matchExact = rootMp3s.find(a => a.name.toLowerCase() === `${base.toLowerCase()}.mp3`);
+          const matchBase = rootMp3s.find(a => a.name.toLowerCase().includes(baseNorm));
+          const audioObj = matchRed || matchExact || matchBase || null;
+          found.push({
+            id: base.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            title: base,
+            duration: '',
+            csv: c.name,
+            audio: audioObj ? audioObj.name : null
+          });
+        });
+
+        // 2. Subcarpetas dentro de sesiones/
+        const dirs = entries.filter(e => e.type === 'dir');
+        await Promise.all(dirs.map(async d => {
+          try {
+            const subRes = await fetch(d.url, { cache: 'no-store' });
+            if (!subRes.ok) return;
+            const subEntries = await subRes.json();
+            if (!Array.isArray(subEntries)) return;
+            const csvFiles = subEntries.filter(e => e.type === 'file' && /\.csv$/i.test(e.name));
+            const mp3Red = subEntries.find(e => e.type === 'file' && /reducido.*\.mp3$/i.test(e.name));
+            const mp3Any = subEntries.find(e => e.type === 'file' && /\.mp3$/i.test(e.name));
+            const audioFile = mp3Red || mp3Any || null;
+            csvFiles.forEach(csvFile => {
+              found.push({
+                id: `${d.name}-${csvFile.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                title: csvFile.name.replace(/\.csv$/i, ''),
+                duration: '',
+                csv: `${d.name}/${csvFile.name}`,
+                audio: audioFile ? `${d.name}/${audioFile.name}` : null
+              });
+            });
+          } catch (_) {}
+        }));
+
+        return found;
+      }
+
       async function fetchRepoCatalog() {
         const sel = el('repoSessionSelect');
+        let jsonList = [];
         try {
           const res = await fetch('./sesiones/sesiones.json', { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const list = await res.json();
-          state.repoCatalog = Array.isArray(list) ? list : [];
-          sel.innerHTML = '';
-          state.repoCatalog.forEach((s, i) => {
-            const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = `${s.title || s.csv} (${s.duration || '--'})`;
-            sel.appendChild(opt);
-          });
-        } catch (_) {
-          sel.innerHTML = '<option value="">No disponible (¿file://?)</option>';
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list)) jsonList = list;
+          }
+        } catch (_) {}
+
+        let ghList = [];
+        try {
+          ghList = await discoverGitHubSessions();
+        } catch (_) {}
+
+        const merged = mergeCatalogItems(jsonList, ghList);
+        state.repoCatalog = merged;
+        if (merged.length > 0) {
+          const q = el('repoSearchInput') ? el('repoSearchInput').value : '';
+          renderRepoOptions(q);
+        } else {
+          sel.innerHTML = '<option value="">No disponible — usa "Desde tablet / PC"</option>';
         }
       }
 
@@ -2199,6 +2310,9 @@
       }
 
       el('btnRefreshRepo').addEventListener('click', fetchRepoCatalog);
+      if (el('repoSearchInput')) {
+        el('repoSearchInput').addEventListener('input', (e) => renderRepoOptions(e.target.value));
+      }
       el('btnLoadRepoSession').addEventListener('click', async () => {
         const idx = parseInt(el('repoSessionSelect').value, 10);
         if (Number.isNaN(idx) || !state.repoCatalog[idx]) return;
