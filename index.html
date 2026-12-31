@@ -642,6 +642,12 @@
     #pinForm .btn { width: 100%; justify-content: center; }
     html.unlocked #pinScreen { display: none; }
     #btnReload { background: none; border: 0; padding: 8px; margin: -8px; cursor: pointer; display: inline-flex; flex-shrink: 0; }
+    /* En PC y tablet apaisada todo cabe en la ventana, sin barra de desplazamiento */
+    @media (min-width: 901px) and (min-height: 561px) {
+      body:not(.editing) { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+      body:not(.editing) .topbar, body:not(.editing) .alert-banner { flex: none; }
+      body:not(.editing) .live-stage { flex: 1 1 0; height: auto; min-height: 0; width: 100%; overflow-y: auto; }
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1581,7 +1587,7 @@
       }
 
       // ---------- Ficha del punto ----------
-      let tipIdx = -1;
+      let tipIdx = -1, tipTimer = 0;
       function hideTip() { tooltip.style.display = 'none'; tipIdx = -1; }
       function showTip(i) {
         const seg = state.segments[i];
@@ -1593,6 +1599,8 @@
           `RPM: ${esc(seg.rpm)}<br>Zona: <b>${zoneText(seg)}</b> (${pctOf(seg)}%)<br>Tiempo: ${formatClock(seg.time)}` +
           (editing() && state.graphMode !== 'mix' ? '<br><button class="btn" type="button">✎ Editar punto</button>' : '');
         tooltip.style.display = 'block';
+        clearTimeout(tipTimer);
+        if (!editing()) tipTimer = setTimeout(hideTip, 4000);
         const x = g.x(seg.time), w = tooltip.offsetWidth;
         tooltip.style.left = Math.max(4, x + 14 + w > g.rect.width ? x - w - 14 : x + 14) + 'px';
         tooltip.style.top = Math.max(4, Math.min(g.rect.height - tooltip.offsetHeight - 4, g.y(clampV(seg.intensity)) + 10)) + 'px';
@@ -1786,6 +1794,7 @@
         if (drag.mode === 'move' || drag.mode === 'moveY') seg.intensity = eventValue(ev);
         updateLiveUI(); drawChart(); showTip(i);
       });
+      canvas.parentElement.addEventListener('mouseleave', () => { if (state.draggingIdx < 0) hideTip(); });
       const endDrag = () => {
         if (state.draggingIdx < 0) return;
         const i = state.draggingIdx;
