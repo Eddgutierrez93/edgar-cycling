@@ -208,6 +208,12 @@
       color: var(--muted);
     }
 
+    .time-pair { display: flex; justify-content: center; gap: 20px; }
+    .time-pair > div { display: flex; flex-direction: column; align-items: center; }
+    .method-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 12px; }
+    .hero-card.now { position: relative; overflow: hidden; isolation: isolate; }
+    .hero-card.now::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: rgba(255, 106, 0, 0.16); z-index: -1; }
+
     .now-badges {
       display: flex;
       flex-wrap: wrap;
@@ -730,14 +736,19 @@
     <!-- 2. Lo que llevamos | Lo que toca ahora | Cuenta atrás -->
     <section class="live-hero">
       <div class="hero-card">
-        <span class="hero-label">Lo que llevamos</span>
-        <span class="hero-clock" id="hudElapsed">00:00</span>
-        <span class="hero-sub" id="hudTotal">de 00:00</span>
+        <span class="hero-label">Tiempo</span>
+        <div class="time-pair">
+          <div><span class="hero-clock" id="hudElapsed">00:00</span><span class="hero-sub">llevamos</span></div>
+          <div><span class="hero-clock accent" id="hudRemaining">00:00</span><span class="hero-sub">faltan</span></div>
+        </div>
       </div>
 
-      <div class="hero-card now">
+      <div class="hero-card now" id="hudNow">
         <span class="now-phase" id="hudPhase">LISTO</span>
-        <span class="now-method" id="hudMethod">Carga una sesión</span>
+        <div class="method-row">
+          <span class="hero-clock" id="hudSegCountdown">00:00</span>
+          <span class="now-method" id="hudMethod">Carga una sesión</span>
+        </div>
         <div class="now-badges">
           <span class="zone-pill" id="hudResistance" style="background:#f5b700;">—</span>
           <span class="hero-sub" id="hudSegCounter">Tramo -- / --</span>
@@ -745,9 +756,8 @@
       </div>
 
       <div class="hero-card">
-        <span class="hero-label">Cuenta atrás</span>
-        <span class="hero-clock accent" id="hudRemaining">00:00</span>
-        <span class="hero-sub" id="hudSegCountdown">Tramo: 00:00</span>
+        <span class="hero-label" id="hudRestLabel">Próximo descanso</span>
+        <span class="hero-clock accent" id="hudRest">--:--</span>
       </div>
     </section>
 
@@ -760,7 +770,7 @@
       </div>
 
       <div class="metric-card">
-        <span class="hero-label">Rango FC</span>
+        <span class="hero-label">Zona de FC</span>
         <span class="metric-val fc" id="hudFc">--</span>
         <span class="metric-unit" id="hudIntensitySub">FC máx: 190 · I: --</span>
       </div>
@@ -1205,7 +1215,7 @@
       function hideBanner() { banner.className = 'alert-banner'; }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js?v=32', { updateViaCache: 'none' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=34', { updateViaCache: 'none' }).catch(() => {});
       }
 
       // ---------- Toggles de paneles ----------
@@ -1370,6 +1380,27 @@
       }
 
       // ---------- HUD en vivo ----------
+      const isRest = (seg) => /recuperaci|descanso|calma|estiramiento/i.test(`${seg.method} ${seg.phase}`) || (!seg.method && /^baja$/i.test(seg.resistance));
+
+      // Cuánto queda para el siguiente descanso o, si ya estamos en uno, para que termine
+      function updateRestUI(idx, cur, total) {
+        const segs = state.segments;
+        let label = 'Próximo descanso', value = '--:--';
+        if (idx >= 0) {
+          const resting = isRest(segs[idx]);
+          let j = idx + 1;
+          while (j < segs.length && isRest(segs[j]) === resting) j++;
+          if (j < segs.length && segs[j].time < total) {
+            if (resting) label = 'Fin del descanso';
+            value = formatClock(Math.max(0, segs[j].time - cur));
+          } else {
+            label = resting ? 'Fin de clase' : 'Sin más descansos';
+            if (resting) value = formatClock(Math.max(0, total - cur));
+          }
+        }
+        el('hudRestLabel').textContent = label;
+        el('hudRest').textContent = value;
+      }
       function updateLiveUI() {
         const total = state.totalDuration || 0;
         const cur = state.currentTime || 0;
@@ -1377,7 +1408,6 @@
 
         el('topClaseTitle').textContent = state.meta.clase || 'Sin sesión';
         el('hudElapsed').textContent = formatClock(cur);
-        el('hudTotal').textContent = `de ${formatClock(total)}`;
         if (el('editorClock')) el('editorClock').textContent = formatClock(cur);
         el('editorSeekRange').max = total > 0 ? total : 100;
         el('editorSeekRange').value = cur;
@@ -1390,30 +1420,38 @@
 
         const idx = findSegmentIndexAt(cur);
         state.activeIdx = idx;
+        updateRestUI(idx, cur, total);
 
         if (idx >= 0) {
           const seg = state.segments[idx];
-          const segEnd = idx + 1 < state.segments.length ? state.segments[idx + 1].time : total;
+          // Tramos seguidos con el mismo método cuentan como uno solo
+          let first = idx, last = idx + 1;
+          while (seg.method && first > 0 && state.segments[first - 1].method === seg.method) first--;
+          while (seg.method && last < state.segments.length && state.segments[last].method === seg.method) last++;
+          const segStart = state.segments[first].time;
+          const segEnd = last < state.segments.length ? state.segments[last].time : total;
           const segRem = Math.max(0, segEnd - cur);
 
           el('hudPhase').textContent = seg.phase || 'EN CURSO';
-          el('hudMethod').textContent = seg.method || seg.resistance || '—';
+          el('hudMethod').textContent = seg.method || (isRest(seg) ? 'Vuelta a la calma' : seg.resistance || '—');
           el('hudResistance').textContent = zoneName(seg);
           el('hudResistance').style.background = FILL[zi(seg)];
           el('hudSegCounter').textContent = `Tramo ${idx + 1} / ${state.segments.length}`;
-          el('hudSegCountdown').textContent = `Tramo: ${formatClock(segRem)}`;
+          el('hudSegCountdown').textContent = formatClock(segRem);
+          el('hudNow').style.setProperty('--p', `${segEnd > segStart ? Math.min(100, ((cur - segStart) / (segEnd - segStart)) * 100) : 0}%`);
 
           el('hudRpm').textContent = seg.rpm || '--';
           const pot = state.graphMode === 'pot';
-          el('hudFc').previousElementSibling.textContent = pot ? 'Zona de potencia' : 'Rango FC';
-          el('hudFc').textContent = pot ? `${potRange(seg)}%` : fcRange(seg);
+          el('hudFc').previousElementSibling.textContent = pot ? 'Zona de potencia' : 'Zona de FC';
+          el('hudFc').textContent = pot ? `${potRange(seg)}%` : `${FC_ZONE_PCT[ZONE_ORDER[zi(seg)]].map((v) => Math.round(v * 100)).join('–')}%`;
           el('hudIntensitySub').textContent = `${pot ? '' : `FC máx ${state.fcMax} · `}Zona ${zoneText(seg)} · Resistencia ${seg.resistance}`;
         } else {
           el('hudPhase').textContent = 'LISTO';
           el('hudMethod').textContent = 'Carga una sesión';
           el('hudResistance').textContent = '—';
           el('hudSegCounter').textContent = 'Tramo -- / --';
-          el('hudSegCountdown').textContent = 'Tramo: 00:00';
+          el('hudSegCountdown').textContent = '00:00';
+          el('hudNow').style.setProperty('--p', '0%');
           el('hudRpm').textContent = '--';
           el('hudFc').textContent = '--';
           el('hudIntensitySub').textContent = 'I: --';
