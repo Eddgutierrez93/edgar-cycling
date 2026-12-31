@@ -810,7 +810,6 @@
       <div class="metric-card">
         <span class="hero-label">Zona de FC</span>
         <span class="metric-val fc" id="hudFc">--</span>
-        <span class="metric-unit" id="hudIntensitySub">FC máx: 190 · I: --</span>
       </div>
     </section>
 
@@ -1482,7 +1481,6 @@
           const pot = state.graphMode === 'pot';
           el('hudFc').previousElementSibling.textContent = pot ? 'Zona de potencia' : 'Zona de FC';
           el('hudFc').textContent = pot ? `${potRange(seg)}%` : `${FC_ZONE_PCT[ZONE_ORDER[zi(seg)]].map((v) => Math.round(v * 100)).join('–')}%`;
-          el('hudIntensitySub').textContent = `${pot ? '' : `FC máx ${state.fcMax} · `}Zona ${zoneText(seg)} · Resistencia ${seg.resistance}`;
         } else {
           el('hudPhase').textContent = 'LISTO';
           el('hudMethod').textContent = 'Carga una sesión';
@@ -1492,7 +1490,6 @@
           el('hudNow').style.setProperty('--p', '0%');
           el('hudRpm').textContent = '--';
           el('hudFc').textContent = '--';
-          el('hudIntensitySub').textContent = 'I: --';
         }
       }
 
