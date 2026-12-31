@@ -672,7 +672,7 @@
     </div>
     <div class="topbar-actions">
       <span id="audioStatus" class="status-chip">Sin audio</span>
-      <button class="btn ghost" id="btnToggleSources">⚙ Sesiones / Audio</button>
+      <button class="btn ghost" id="btnToggleSources">⚙ Sesiones</button>
       <button class="btn ghost" id="btnEditMode">✎ Editar gráfica</button>
       <button class="btn ghost" id="btnToggleEditor">☰ Tramos</button>
     </div>
@@ -2182,7 +2182,7 @@
           if (q && !haystack.includes(q)) return;
           const opt = document.createElement('option');
           opt.value = i;
-          opt.textContent = `${title} (${s.duration || '--'})`;
+          opt.textContent = s.duration ? `${title} (${s.duration})` : title;
           sel.appendChild(opt);
           count++;
         });
@@ -2193,19 +2193,29 @@
 
       function mergeCatalogItems(baseList, extraList) {
         const map = new Map();
-        baseList.forEach(item => {
-          const key = (item.csv || '').toLowerCase();
-          if (key) map.set(key, { ...item });
-        });
+        const normKey = (item) => {
+          const raw = (item.title || item.titulo || item.csv || '')
+            .replace(/\.csv$/i, '')
+            .replace(/^.*\//, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+          return raw;
+        };
         extraList.forEach(item => {
-          const key = (item.csv || '').toLowerCase();
+          const key = normKey(item);
+          if (!key) return;
+          map.set(key, { ...item });
+        });
+        baseList.forEach(item => {
+          const key = normKey(item);
           if (!key) return;
           if (!map.has(key)) {
-            map.set(key, item);
+            map.set(key, { ...item });
           } else {
             const cur = map.get(key);
-            if (!cur.audio && item.audio) cur.audio = item.audio;
-            if (!cur.duration && item.duration) cur.duration = item.duration;
+            if (item.duration && !cur.duration) cur.duration = item.duration;
+            if (item.title && !cur.title) cur.title = item.title;
           }
         });
         return Array.from(map.values());
@@ -2291,6 +2301,20 @@
         } catch (_) {}
 
         const merged = mergeCatalogItems(jsonList, ghList);
+        const getSessionNum = (s) => {
+          const t = s.title || s.titulo || s.csv || '';
+          const m = t.match(/\b(\d+)\b/);
+          return m ? parseInt(m[1], 10) : Infinity;
+        };
+        const isModMaster = (s) => /modmaster/i.test(s.title || s.titulo || s.csv || '');
+        merged.sort((a, b) => {
+          const aMod = isModMaster(a), bMod = isModMaster(b);
+          if (aMod && !bMod) return -1;
+          if (!aMod && bMod) return 1;
+          const na = getSessionNum(a), nb = getSessionNum(b);
+          if (na !== nb) return na - nb;
+          return (a.title || a.csv || '').localeCompare(b.title || b.csv || '', 'es', { numeric: true, sensitivity: 'base' });
+        });
         state.repoCatalog = merged;
         if (merged.length > 0) {
           const q = el('repoSearchInput') ? el('repoSearchInput').value : '';
@@ -2381,7 +2405,13 @@
       renderAll();
       if (location.protocol !== 'file:') {
         fetchRepoCatalog().then(() => {
-          if (state.repoCatalog.length) loadFromCatalogItem(state.repoCatalog[0], './sesiones').catch(() => {});
+          if (!state.repoCatalog.length) return;
+          const modSub = state.repoCatalog.find(s => /modmaster/i.test(s.title || s.csv || '') && (s.csv || '').includes('/'));
+          const modAny = state.repoCatalog.find(s => /modmaster/i.test(s.title || s.csv || ''));
+          const defItem = modSub || modAny || state.repoCatalog[0];
+          const defIdx = state.repoCatalog.indexOf(defItem);
+          if (defIdx >= 0 && el('repoSessionSelect')) el('repoSessionSelect').value = String(defIdx);
+          loadFromCatalogItem(defItem, './sesiones').catch(() => {});
         });
       }
     })();
