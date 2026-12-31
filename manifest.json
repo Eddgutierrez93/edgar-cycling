@@ -1,19 +1,37 @@
 {
-  "name": "Edgar Cycling",
-  "short_name": "BC Studio",
-  "description": "Reproductor, visualizador y editor de sesiones de ciclo indoor exportadas de Edgar Cycling.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
   "background_color": "#0b0e14",
-  "theme_color": "#ff6a00",
+  "categories": [
+    "fitness",
+    "sports"
+  ],
+  "description": "Reproductor, visualizador y editor de sesiones de ciclo indoor exportadas de Edgar Cycling.",
+  "display": "standalone",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0e14'/%3E%3Ccircle cx='256' cy='256' r='190' fill='none' stroke='%23ff6a00' stroke-width='26'/%3E%3Cpath d='M96 340 L176 260 L236 285 L316 175 L376 210 L424 145' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='316' cy='175' r='18' fill='%23ff6a00'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "./icon-maskable-512.png",
+      "type": "image/png"
     }
-  ]
+  ],
+  "id": "./index.html",
+  "lang": "es",
+  "name": "Edgar Cycling",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Edgar Cycling",
+  "start_url": "./index.html",
+  "theme_color": "#ff6a00"
 }
