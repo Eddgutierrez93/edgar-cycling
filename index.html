@@ -1215,7 +1215,7 @@
       function hideBanner() { banner.className = 'alert-banner'; }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js?v=35', { updateViaCache: 'none' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=36', { updateViaCache: 'none' }).catch(() => {});
       }
 
       // ---------- Toggles de paneles ----------
@@ -1500,14 +1500,15 @@
       function outline(pts, step) {
         pts.forEach((p, i) => {
           if (!i) ctx.moveTo(p.x, p.y);
-          else { if (step || p.hold) ctx.lineTo(p.x, pts[i - 1].y); ctx.lineTo(p.x, p.y); }
+          else { if (step) ctx.lineTo(p.x, pts[i - 1].y); ctx.lineTo(p.x, p.y); }
         });
       }
       function pointsOf(segs, y) {
         const g = geom();
-        // Antes de un descanso la línea se mantiene y cae de golpe al empezar el descanso
-        const pts = segs.map((s, i) => ({ x: g.x(s.time), y: y(clampV(s.intensity)), hold: i > 0 && isRest(s) && !isRest(segs[i - 1]) }));
+        const pts = segs.map((s) => ({ x: g.x(s.time), y: y(clampV(s.intensity)) }));
         if (pts.length) pts.push({ x: g.x(state.totalDuration), y: pts[pts.length - 1].y });
+        // Al empezar un descanso la línea sigue arriba y baja inclinada hasta el siguiente punto
+        if (state.graphMode === 'fc' || y !== g.y) segs.forEach((s, i) => { if (i > 0 && isRest(s) && !isRest(segs[i - 1])) pts[i].y = y(clampV(segs[i - 1].intensity)); });
         return pts;
       }
       // Intervalos delimitados por las líneas de final
