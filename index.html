@@ -275,6 +275,14 @@
       text-transform: uppercase;
       letter-spacing: 0.8px;
     }
+    #hudZonePower {
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+      text-align: center;
+    }
 
     /* Gráfica protagonista */
     .chart-card {
@@ -677,6 +685,7 @@
       body:not(.editing) .hero-clock, body:not(.editing) .metric-val { font-size: clamp(1.2rem, 7.5dvh, 2.2rem); }
       body:not(.editing) .time-pair { gap: 10px; }
       body:not(.editing) .hero-sub, body:not(.editing) .metric-unit, body:not(.editing) .hero-label { font-size: .65rem; letter-spacing: .3px; }
+      body:not(.editing) #hudZonePower { font-size: .95rem; letter-spacing: .1px; }
       body:not(.editing) .now-method { font-size: 1.05rem; }
       body:not(.editing) .method-row { gap: 8px; }
     }
@@ -692,6 +701,7 @@
       body:not(.editing) .hero-clock, body:not(.editing) .metric-val { font-size: clamp(1.1rem, 6.5dvh, 1.9rem); }
       body:not(.editing) .time-pair { gap: 6px; }
       body:not(.editing) .metric-card .metric-unit { font-size: .56rem; }
+      body:not(.editing) #hudZonePower { font-size: .85rem; }
       body:not(.editing) .now-method { font-size: .92rem; }
     }
   </style>
